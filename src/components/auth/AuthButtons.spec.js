@@ -3,6 +3,15 @@ import { MemoryRouter } from 'react-router-dom';
 import { createServer } from '../../test/server';
 import AuthButtons from './AuthButtons';
 
+const renderComponent = async () => {
+  render(
+    <MemoryRouter>
+      <AuthButtons />
+    </MemoryRouter>,
+  );
+  await screen.findAllByRole('link');
+};
+
 describe('when user is not signed in', () => {
   createServer([
     {
@@ -12,19 +21,37 @@ describe('when user is not signed in', () => {
       },
     },
   ]);
-  test('sign in and sign up are visible', async () => {});
-  test('sign out is not visible', async () => {});
+  test('sign in and sign up are visible', async () => {
+    await renderComponent();
+    const signInButton = screen.getByRole('link', { name: /sign in/i });
+    const signOutButton = screen.getByRole('link', { name: /sign up/i });
+    expect(signInButton).toBeInTheDocument();
+    expect(signInButton).toHaveAttribute('href', '/signin');
+    expect(signOutButton).toBeInTheDocument();
+    expect(signOutButton).toHaveAttribute('href', '/signup');
+  });
+  test('sign out is not visible', async () => {
+    await renderComponent();
+    const signOutButton = screen.queryByRole('link', { name: /sign out/i });
+    expect(signOutButton).not.toBeInTheDocument();
+  });
 });
 
-describe('when user is signed in', () => {
-  createServer([
-    {
-      path: '/api/user',
-      res: () => {
-        return { user: { id: 3, email: 'asdf@asdf.com' } };
-      },
-    },
-  ]);
-  test('sign in and sign up are not visible', async () => {});
-  test('sign out is visible', async () => {});
-});
+// describe('when user is signed in', () => {
+//   createServer([
+//     {
+//       path: '/api/user',
+//       res: () => {
+//         return { user: { id: 3, email: 'asdf@asdf.com' } };
+//       },
+//     },
+//   ]);
+//   test('sign in and sign up are not visible', async () => {
+//     await renderComponent();
+//     await screen.findAllByRole('link');
+//   });
+//   test('sign out is visible', async () => {
+//     await renderComponent();
+//     await screen.findAllByRole('link');
+//   });
+// });
