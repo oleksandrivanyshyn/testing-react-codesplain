@@ -2,8 +2,6 @@ import { screen, render } from '@testing-library/react';
 import RepositoriesListItem from './RepositoriesListItem';
 import { MemoryRouter } from 'react-router-dom';
 
-jest.mock('../tree/FileIcon', () => () => 'File icon component');
-
 function renderComponent() {
   const repository = {
     full_name: 'facebook/react',
@@ -18,9 +16,12 @@ function renderComponent() {
       <RepositoriesListItem repository={repository} />
     </MemoryRouter>,
   );
+  return { repository };
 }
 
 test('shows a link to the github homepage for this repository', async () => {
-  renderComponent();
+  const { repository } = renderComponent();
   await screen.findByRole('img', { name: 'JavaScript' });
+  const link = screen.getByRole('link', { name: /github repository/i });
+  expect(link).toHaveAttribute('href', repository.html_url);
 });
